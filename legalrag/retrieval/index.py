@@ -1,42 +1,27 @@
-from legalrag.db.connection import get_connection
+import json
+from pathlib import Path
+
 from legalrag.retrieval.bm25 import BM25
 from legalrag.retrieval.tokenizer import tokenize
 
+METADATA_PATH = Path("data/embeddings/metadata.json")
+
 
 def load_chunks() -> list[dict]:
-    """Load stored chunks together with their judgment metadata."""
+    """Load chunks from the embedding metadata file."""
 
-    with get_connection() as conn:
-        rows = conn.execute(
-            """
-            SELECT
-                c.source_id,
-                c.chunk_index,
-                c.chunk_text,
-                d.title,
-                d.court,
-                d.judgment_date,
-                d.source_url
-            FROM document_chunks AS c
-            JOIN legal_documents AS d
-                ON d.source_id = c.source_id
-            WHERE c.chunk_text IS NOT NULL
-              AND TRIM(c.chunk_text) <> ''
-            ORDER BY c.source_id, c.chunk_index
-            """
-        ).fetchall()
+    if not METADATA_PATH.exists():
+        raise FileNotFoundError(
+            "metadata.json not found. Run "
+            "'python -m legalrag.retrieval.embeddings' first."
+        )
+
+    with METADATA_PATH.open("r", encoding="utf-8") as f:
+        metadata = json.load(f)
 
     return [
-        {
-            "source_id": row[0],
-            "chunk_index": row[1],
-            "chunk_text": row[2],
-            "title": row[3],
-            "court": row[4],
-            "judgment_date": row[5],
-            "source_url": row[6],
-        }
-        for row in rows
+        chunk for chunk in metadata.get("chunks", [])
+        if chunk.get("chunk_text", "").strip()
     ]
 
 

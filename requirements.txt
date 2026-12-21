@@ -1,10 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 requests
 python-dotenv
-beautifulsoup4
-psycopg[binary]
 rank-bm25
 sentence-transformers
 numpy
 groq
-keybert
-datasets
+gradio
+torch
+scipy
+scikit-learn
