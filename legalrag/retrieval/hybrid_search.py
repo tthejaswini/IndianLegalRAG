@@ -2,7 +2,7 @@ import os
 
 from legalrag.retrieval.search import search as bm25_search
 
-USE_SEMANTIC = os.environ.get("USE_SEMANTIC", "true").lower() == "true"
+USE_SEMANTIC = os.environ.get("USE_SEMANTIC", "false").lower() == "true"
 
 if USE_SEMANTIC:
     from legalrag.retrieval.semantic_search import semantic_search as vector_search
