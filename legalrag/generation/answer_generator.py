@@ -1,10 +1,11 @@
 
-from ollama import chat
+import os
+from groq import Groq
 
 from legalrag.retrieval.hybrid_search import hybrid_search
 
-
-MODEL_NAME = "gemma3:4b"
+client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+MODEL_NAME = "llama-3.1-8b-instant"
 
 
 SYSTEM_PROMPT = """
@@ -139,20 +140,18 @@ such as [S1] when making claims supported by a passage.
 If the passages do not establish an answer, explicitly say so.
 """
 
-    response = chat(
+    response = client.chat.completions.create(
         model=MODEL_NAME,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
-        options={
-            "temperature": 0,
-            "num_ctx": 8192,
-        },
+        temperature=0,
+        max_tokens=8192,
     )
 
     return {
         "question": question,
-        "answer": response.message.content.strip(),
+        "answer": response.choices[0].message.content.strip(),
         "sources": sources,
     }
