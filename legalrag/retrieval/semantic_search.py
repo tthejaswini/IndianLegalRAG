@@ -28,7 +28,7 @@ def semantic_search(
     if not EMBEDDINGS_PATH.exists() or not METADATA_PATH.exists():
         raise FileNotFoundError(
             "Embedding index not found. Run "
-            "'python -m app.retrieval.embeddings' first."
+            "'python -m legalrag.retrieval.embeddings' first."
         )
 
     embeddings = np.load(EMBEDDINGS_PATH)

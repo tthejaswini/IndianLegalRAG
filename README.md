@@ -493,7 +493,7 @@ The model must be available locally, and the Ollama service must be accessible t
 From the project root, execute:
 
 ```bash
-python -m app.ask
+python -m legalrag.ask
 ```
 
 The application accepts a legal question, performs retrieval, and generates a response using the local LLM.
@@ -501,7 +501,7 @@ The application accepts a legal question, performs retrieval, and generates a re
 ### 10.6 Run document chunking
 
 ```bash
-python -m app.db.chunks
+python -m legalrag.db.chunks
 ```
 
 The chunking process uses the configured chunk size and overlap.
@@ -509,7 +509,7 @@ The chunking process uses the configured chunk size and overlap.
 ### 10.7 Generate embeddings
 
 ```bash
-python -m app.retrieval.embeddings
+python -m legalrag.retrieval.embeddings
 ```
 
 This generates the embedding array and corresponding metadata for the document chunks.

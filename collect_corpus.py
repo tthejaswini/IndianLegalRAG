@@ -12,9 +12,15 @@ Usage:
 import argparse
 import logging
 
+<<<<<<< HEAD
 from legalrag.ingestion.collection_config import TARGET_TOTAL
 from legalrag.ingestion.collector import collect_corpus
 from legalrag.ingestion.corpus_inventory import (
+=======
+from legalrag.ingestion.collection_config import TARGET_TOTAL
+from legalrag.ingestion.collector import collect_corpus
+from legalrag.ingestion.corpus_inventory import (
+>>>>>>> eb0c2466eb57572750e2ced07606aefdfd6a7f0f
     build_inventory,
     print_inventory,
 )
