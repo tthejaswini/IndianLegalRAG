@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from legalrag.generation.answer_generator import generate_answer
 
 def main():
