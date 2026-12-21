@@ -5,7 +5,7 @@ from groq import Groq
 from legalrag.retrieval.hybrid_search import hybrid_search
 
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
-MODEL_NAME = "llama-3.1-8b-instant"
+MODEL_NAME = "openai/gpt-oss-20b"
 
 
 SYSTEM_PROMPT = """

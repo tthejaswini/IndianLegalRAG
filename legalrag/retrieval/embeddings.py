@@ -54,7 +54,7 @@ def build_embedding_index():
     }
 
     with METADATA_PATH.open("w", encoding="utf-8") as file:
-        json.dump(metadata, file, ensure_ascii=False)
+        json.dump(metadata, file, ensure_ascii=False, default=str)
 
     print("\nEmbedding index created successfully.")
     print(f"Chunks: {len(chunks)}")
