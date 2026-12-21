@@ -1,11 +1,5 @@
-import os
-
 from legalrag.retrieval.search import search as bm25_search
-
-USE_SEMANTIC = os.environ.get("USE_SEMANTIC", "false").lower() == "true"
-
-if USE_SEMANTIC:
-    from legalrag.retrieval.semantic_search import semantic_search as vector_search
+from legalrag.retrieval.semantic_search import semantic_search as vector_search
 
 
 def reciprocal_rank_fusion(
@@ -95,9 +89,6 @@ def hybrid_search(
         raise ValueError("candidate_k must be positive")
 
     bm25_results = bm25_search(query, top_k=candidate_k)
-
-    if not USE_SEMANTIC:
-        return diversify_by_judgment(bm25_results, top_k=top_k)
 
     semantic_results = vector_search(query, top_k=candidate_k)
 

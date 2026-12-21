@@ -1,8 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 requests
 python-dotenv
 rank-bm25
+sentence-transformers
 numpy
 groq
 gradio
+torch
 scipy
 scikit-learn
