@@ -1,8 +1,11 @@
+import os
+
 from legalrag.retrieval.search import search as bm25_search
 
-from legalrag.retrieval.semantic_search import (
-    semantic_search as vector_search,
-)
+USE_SEMANTIC = os.environ.get("USE_SEMANTIC", "true").lower() == "true"
+
+if USE_SEMANTIC:
+    from legalrag.retrieval.semantic_search import semantic_search as vector_search
 
 
 def reciprocal_rank_fusion(
@@ -91,24 +94,16 @@ def hybrid_search(
     if candidate_k <= 0:
         raise ValueError("candidate_k must be positive")
 
-    bm25_results = bm25_search(
-        query,
-        top_k=candidate_k,
-    )
+    bm25_results = bm25_search(query, top_k=candidate_k)
 
-    semantic_results = vector_search(
-        query,
-        top_k=candidate_k,
-    )
+    if not USE_SEMANTIC:
+        return diversify_by_judgment(bm25_results, top_k=top_k)
+
+    semantic_results = vector_search(query, top_k=candidate_k)
 
     # Candidate diversity
-    bm25_sources = {
-        result["source_id"] for result in bm25_results
-    }
-
-    semantic_sources = {
-        result["source_id"] for result in semantic_results
-    }
+    bm25_sources = {result["source_id"] for result in bm25_results}
+    semantic_sources = {result["source_id"] for result in semantic_results}
 
     print("\n========== CANDIDATE DIVERSITY ==========")
     print("BM25 candidate chunks:", len(bm25_results))
@@ -117,25 +112,12 @@ def hybrid_search(
     print("Semantic unique judgments:", len(semantic_sources))
     print("Combined unique judgments:", len(bm25_sources | semantic_sources))
 
-    # RRF
-    fused_results = reciprocal_rank_fusion(
-        bm25_results,
-        semantic_results,
-        rrf_k=rrf_k,
-    )
+    fused_results = reciprocal_rank_fusion(bm25_results, semantic_results, rrf_k=rrf_k)
 
-    fused_sources = {
-        result["source_id"] for result in fused_results
-    }
-
+    fused_sources = {result["source_id"] for result in fused_results}
     print("Unique judgments after RRF:", len(fused_sources))
 
-    # Final diversification
-    final_results = diversify_by_judgment(
-        fused_results,
-        top_k=top_k,
-        max_chunks_per_source=1,
-    )
+    final_results = diversify_by_judgment(fused_results, top_k=top_k, max_chunks_per_source=1)
 
     print("Final judgments returned:", len(final_results))
     print("=========================================\n")
