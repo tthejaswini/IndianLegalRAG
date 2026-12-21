@@ -1,5 +1,7 @@
 # IndianLegalRAG
 
+**Live:** https://indianlegalrag.onrender.com
+
 A Retrieval-Augmented Generation (RAG) system for answering questions about Indian Supreme Court judgments using hybrid search and Groq AI.
 
 Ask a legal question → get an answer with real case citations from the Supreme Court of India.
