@@ -2,7 +2,7 @@
 
 A Retrieval-Augmented Generation (RAG) system for retrieving and answering questions over Indian legal documents using hybrid search and a locally hosted Large Language Model (LLM).
 
-LegalRAG combines **BM25 keyword retrieval**, **semantic vector retrieval**, and **Reciprocal Rank Fusion (RRF)** to identify relevant legal passages. The retrieved context is then supplied to a local LLM through Ollama to generate an answer.
+LegalRAG combines **BM25 keyword retrieval**, **semantic vector retrieval**, and **Reciprocal Rank Fusion (RRF)** to identify relevant legal passages. The retrieved context is then supplied to a cloud LLM through Groq API to generate an answer.
 
 The project focuses on building a practical legal retrieval pipeline and evaluating its retrieval performance.
 
@@ -59,7 +59,7 @@ Indian Legal Documents
            Final Retrieved Context
                      |
                      v
-             Local LLM (Ollama)
+             Cloud LLM (Groq API)
                      |
                      v
               Generated Answer
@@ -81,8 +81,8 @@ Indian Legal Documents
 | Semantic retrieval | Sentence Transformers |
 | Hybrid retrieval | Reciprocal Rank Fusion (RRF) |
 | Experimental query expansion | KeyBERT |
-| Local LLM runtime | Ollama |
-| Observed generation model | `llama3.1:8b` |
+| LLM provider | Groq API |
+| Generation model | `llama-3.1-8b-instant` (via Groq) |
 
 ---
 
@@ -300,7 +300,7 @@ Therefore, the main retrieval evaluation focuses on BM25, semantic retrieval, an
 
 ## 7. Answer Generation
 
-LegalRAG uses Ollama to run a local Large Language Model.
+LegalRAG uses the Groq API to run a cloud-hosted LLM — no local GPU needed.
 
 The observed application execution uses:
 
@@ -325,7 +325,7 @@ Top 5 Legal Judgments
 Context Preparation
       |
       v
-Ollama LLM
+Groq API LLM
       |
       v
 Generated Legal Response
@@ -437,7 +437,7 @@ However, successful execution alone does not establish that every generated lega
 
 - Python
 - PostgreSQL
-- Ollama
+- Groq API
 - Required Python dependencies
 - Access to the configured legal document dataset and database
 
@@ -466,27 +466,27 @@ pip install -r requirements.txt
 
 Ensure that PostgreSQL is running and that the database connection settings used by the application are configured correctly.
 
-### 10.4 Verify Ollama
+### 10.4 Verify Groq API
 
-Check the Ollama installation:
+Check your Groq API key is set:
 
 ```bash
-ollama --version
+echo $GROQ_API_KEY
 ```
 
 Check installed models:
 
 ```bash
-ollama list
+
 ```
 
 Run the observed application model:
 
 ```bash
-ollama run llama3.1:8b
+# No local setup needed — Groq runs in the cloud
 ```
 
-The model must be available locally, and the Ollama service must be accessible to the application.
+The GROQ_API_KEY must be set in your .env file.
 
 ### 10.5 Run the application
 
