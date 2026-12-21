@@ -1,8 +1,105 @@
-# LegalRAG
+# IndianLegalRAG
 
-A Retrieval-Augmented Generation (RAG) system for retrieving and answering questions over Indian legal documents using hybrid search and a locally hosted Large Language Model (LLM).
+A Retrieval-Augmented Generation (RAG) system for answering questions about Indian Supreme Court judgments using hybrid search and Groq AI.
 
-LegalRAG combines **BM25 keyword retrieval**, **semantic vector retrieval**, and **Reciprocal Rank Fusion (RRF)** to identify relevant legal passages. The retrieved context is then supplied to a cloud LLM through Groq API to generate an answer.
+Ask a legal question → get an answer with real case citations from the Supreme Court of India.
+
+---
+
+## Already set up? Run directly
+
+```bash
+cd /home/theja/legalrag
+source .venv/bin/activate
+python3 -m legalrag.ask    # CLI
+# OR
+python3 app.py             # Web UI → http://localhost:7860
+```
+
+---
+
+## Quick Start (Run Locally)
+
+### 1. Clone the repo
+```bash
+git clone https://github.com/tthejaswini/IndianLegalRAG.git
+cd IndianLegalRAG
+```
+
+### 2. Create virtual environment
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Mac/Linux
+# .venv\Scripts\activate         # Windows
+```
+
+### 3. Install dependencies
+```bash
+pip install -r requirements.txt
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+### 4. Set up PostgreSQL
+```bash
+# Create database and user
+psql -U postgres -c "CREATE DATABASE legalrag;"
+psql -U postgres -c "CREATE USER legalrag_user WITH PASSWORD 'yourpassword';"
+psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE legalrag TO legalrag_user;"
+
+# Create tables
+psql -U legalrag_user -d legalrag -f legalrag/db/schema.sql
+psql -U legalrag_user -d legalrag -f legalrag/db/chunk_schema.sql
+```
+
+### 5. Create .env file
+```bash
+cp .env.example .env
+# Edit .env and add your keys:
+# GROQ_API_KEY=your_groq_api_key   (get from console.groq.com)
+# DATABASE_URL=postgresql://legalrag_user:yourpassword@localhost/legalrag
+```
+
+### 6. Load data
+```bash
+# Collect judgments from HuggingFace
+python3 collect_corpus.py
+
+# Store in PostgreSQL
+python3 -m legalrag.db.ingest
+
+# Chunk documents
+python3 -m legalrag.db.chunks
+
+# Generate embeddings
+python3 -m legalrag.retrieval.embeddings
+```
+
+### 7. Ask a question (CLI)
+```bash
+python3 -m legalrag.ask
+```
+
+### 8. Web UI
+```bash
+python3 app.py
+# Open http://localhost:7860
+```
+
+---
+
+## What's inside
+
+- **86 Indian Supreme Court judgments** (from HuggingFace dataset)
+- **2,360 chunks** stored in PostgreSQL
+- **BM25 + Semantic hybrid search** with Reciprocal Rank Fusion
+- **Groq API** (`openai/gpt-oss-20b`) for answer generation
+- **Gradio web UI** and **FastAPI REST API**
+
+---
+
+A Retrieval-Augmented Generation (RAG) system for retrieving and answering questions over Indian legal documents using hybrid search and a cloud LLM (Groq API).
+
+IndianLegalRAG combines **BM25 keyword retrieval**, **semantic vector retrieval**, and **Reciprocal Rank Fusion (RRF)** to identify relevant legal passages. The retrieved context is then supplied to Groq API to generate a grounded answer with citations.
 
 The project focuses on building a practical legal retrieval pipeline and evaluating its retrieval performance.
 
