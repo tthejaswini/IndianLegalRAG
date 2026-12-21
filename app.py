@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
+
 import gradio as gr
 from legalrag.generation.answer_generator import generate_answer
 
@@ -45,14 +48,7 @@ footer { display: none !important; }
 .show-api { display: none !important; }
 """
 
-with gr.Blocks(
-    theme=gr.themes.Base(
-        primary_hue="orange",
-        neutral_hue="zinc",
-    ),
-    css=css,
-    title="IndianLegalRAG",
-) as demo:
+with gr.Blocks(title="IndianLegalRAG") as demo:
 
     gr.HTML("<div id='title'>⚖️ IndianLegalRAG</div>")
     gr.HTML("<div id='subtitle'>Ask questions about Indian Supreme Court judgments · Powered by Hybrid Search (BM25 + Semantic) + Groq AI</div>")
@@ -105,4 +101,4 @@ with gr.Blocks(
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 7860))
-    demo.launch(server_name="0.0.0.0", server_port=port, show_api=False)
+    demo.launch(server_name="0.0.0.0", server_port=port)
